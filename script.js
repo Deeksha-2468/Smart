@@ -39,10 +39,10 @@ form.addEventListener("submit", function(event) {
     let date = document.getElementById("date").value;
 
     // Validate student name
-    if (!name || !/^[a-zA-Z ]+$/.test(name)) {
-        message.textContent = "Please enter a valid student name!";
-        return;
-    }
+    if (name.length < 3 || !/^[a-zA-Z ]+(?:[a-zA-Z ]+)*$/.test(name)) {
+    message.textContent = "Please enter a valid name with at least 3 characters!";
+    return;
+}
 
     // Validate required fields
     if (!resource || !date) {
