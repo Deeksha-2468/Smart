@@ -15,7 +15,11 @@ function displayBookings() {
             <td>${booking.name}</td>
             <td>${booking.resource}</td>
             <td>${booking.date}</td>
-            <td><button type="button" onclick="cancelBooking(${index})">Cancel</button></td>
+            <td>
+                <button type="button" onclick="cancelBooking(${index})">
+                    Cancel
+                </button>
+            </td>
         `;
 
         list.appendChild(row);
@@ -34,11 +38,30 @@ form.addEventListener("submit", function(event) {
     let resource = document.getElementById("resource").value;
     let date = document.getElementById("date").value;
 
-    if (!name || !date) {
+    // Validate student name
+    if (!name || !/^[a-zA-Z ]+$/.test(name)) {
+        message.textContent = "Please enter a valid student name!";
+        return;
+    }
+
+    // Validate required fields
+    if (!resource || !date) {
         message.textContent = "Please enter all details!";
         return;
     }
 
+    // Prevent past-date bookings
+    let today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let selectedDate = new Date(date + "T00:00:00");
+
+    if (selectedDate < today) {
+        message.textContent = "You cannot book a resource for a past date!";
+        return;
+    }
+
+    // Prevent duplicate resource bookings
     let alreadyBooked = bookings.some(booking =>
         booking.resource === resource &&
         booking.date === date
@@ -49,6 +72,7 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    // Save valid booking
     bookings.push({
         name: name,
         resource: resource,
@@ -57,7 +81,7 @@ form.addEventListener("submit", function(event) {
 
     saveBookings();
 
-    message.textContent = "Booking successful!";
+    message.textContent = "Booking successful! Your resource is confirmed.";
 
     form.reset();
 });
@@ -65,6 +89,7 @@ form.addEventListener("submit", function(event) {
 function cancelBooking(index) {
     bookings.splice(index, 1);
     saveBookings();
+
     message.textContent = "Booking cancelled successfully!";
 }
 
